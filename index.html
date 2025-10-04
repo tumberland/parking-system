@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบบันทึกข้อมูลรถจอดในหมู่บ้าน</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Sarabun', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .card-header {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            padding: 20px;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        .card-body {
+            padding: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #333;
+            font-size: 1.1em;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: #4CAF50;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input {
+            position: absolute;
+            opacity: 0;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .file-input-display {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            background: #fafafa;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .file-input-display:hover {
+            border-color: #4CAF50;
+            background: #f0f8f0;
+        }
+
+        .file-icon {
+            font-size: 24px;
+            margin-right: 10px;
+            color: #666;
+        }
+
+        .image-preview {
+            margin-top: 15px;
+            text-align: center;
+            display: none;
+        }
+
+        .image-preview img {
+            max-width: 300px;
+            max-height: 200px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .remove-image {
+            margin-top: 10px;
+            background: #f44336;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            padding: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+
+        .submit-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .records-section {
+            margin-top: 30px;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            width: 100%;
+            font-size: 16px;
+        }
+
+        .records-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .records-table th,
+        .records-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .records-table th {
+            background: #f8f9fa;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .records-table tr:hover {
+            background: #f5f5f5;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .export-btn {
+            background: #17a2b8;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-bottom: 15px;
+        }
+
+        .no-records {
+            text-align: center;
+            color: #666;
+            padding: 40px;
+            font-style: italic;
+        }
+
+        .note {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .card-body {
+                padding: 20px;
+            }
+            
+            .records-table {
+                font-size: 14px;
+            }
+            
+            .records-table th,
+            .records-table td {
+                padding: 8px 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🚗 ระบบบันทึกข้อมูลรถจอดในหมู่บ้าน</h1>
+            <p>The Terrace Village</p>
+        </div>
+
+        <!-- Success Message -->
+        <div id="successMessage" class="success-message">
+            ✅ บันทึกข้อมูลสำเร็จแล้ว!
+        </div>
+
+        <!-- Form Card -->
+        <div class="card">
+            <div class="card-header">
+                📝 บันทึกข้อมูลรถจอด
+            </div>
+            <div class="card-body">
+                <form id="parkingForm">
+                    <!-- Location Selection -->
+                    <div class="form-group">
+                        <label for="location" class="form-label">
+                            📍 เลือกถนน/ซอย
+                        </label>
+                        <select id="location" name="location" class="form-control" required>
+                            <option value="">-- เลือกถนน/ซอย --</option>
+                            <option value="ถนนหลักที่ 1">ถนนหลักที่ 1</option>
+                            <option value="ถนนหลักที่ 2">ถนนหลักที่ 2</option>
+                            <option value="ถนนเชื่อม 1-3">ถนนเชื่อม 1-3</option>
+                            <option value="ซอย 1">ซอย 1</option>
+                            <option value="ซอย 2">ซอย 2</option>
+                            <option value="ซอย 3">ซอย 3</option>
+                            <option value="ซอย 4">ซอย 4</option>
+                            <option value="ซอย 5">ซอย 5</option>
+                            <option value="ซอย 6">ซอย 6</option>
+                        </select>
+                    </div>
+
+                    <!-- Image Upload -->
+                    <div class="form-group">
+                        <label for="carImage" class="form-label">
+                            📷 อัพโหลดรูปภาพรถ
+                        </label>
+                        <div class="file-input-wrapper">
+                            <input type="file" id="carImage" name="carImage" class="file-input" accept="image/*">
+                            <div class="file-input-display">
+                                <span class="file-icon">📁</span>
+                                <span id="fileText">คลิกเพื่อเลือกรูปภาพ หรือลากไฟล์มาวาง</span>
+                            </div>
+                        </div>
+                        <div id="imagePreview" class="image-preview">
+                            <img id="previewImg" src="" alt="Preview">
+                            <br>
+                            <button type="button" id="removeImage" class="remove-image">ลบรูปภาพ</button>
+                        </div>
+                    </div>
+
+                    <!-- License Plate -->
+                    <div class="form-group">
+                        <label for="licensePlate" class="form-label">
+                            🔢 เลขทะเบียนรถ
+                        </label>
+                        <input type="text" id="licensePlate" name="licensePlate" class="form-control" 
+                               placeholder="เช่น 1กข-1234, ABC-123" required>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="submit-btn" id="submitBtn">
+                        💾 บันทึกข้อมูล
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Note -->
+        <div class="note">
+            <strong>หมายเหตุ:</strong> ข้อมูลจะถูกบันทึกลงใน Google Sheets อัตโนมัติพร้อมกับวันเวลา และรูปภาพจะถูกเก็บใน Google Drive
+        </div>
+
+        <!-- Records Section -->
+        <div class="records-section">
+            <div class="card">
+                <div class="card-header">
+                    📊 ประวัติการบันทึก
+                </div>
+                <div class="card-body">
+                    <button id="exportBtn" class="export-btn">📥 Export ข้อมูลเป็น CSV</button>
+                    <input type="text" id="searchInput" class="search-box" placeholder="🔍 ค้นหาตามเลขทะเบียนหรือถนน/ซอย...">
+                    
+                    <div id="noRecords" class="no-records">
+                        📋 ยังไม่มีข้อมูลการบันทึก
+                    </div>
+                    
+                    <table id="recordsTable" class="records-table" style="display: none;">
+                        <thead>
+                            <tr>
+                                <th>ลำดับ</th>
+                                <th>วันเวลา</th>
+                                <th>ถนน/ซอย</th>
+                                <th>เลขทะเบียน</th>
+                                <th>รูปภาพ</th>
+                                <th>จัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recordsBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // URL ของ Google Apps Script (ใส่ URL ที่ได้จากการ Deploy)
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxIAGzMJlM9YccK1X-4z8k7gkIybJqqblaowttP_yz09cXhcEycAbJekKeFOgDd8Qct/exec';
+
+        // Application state
+        let parkingRecords = [];
+        let recordIdCounter = 1;
+
+        // DOM elements
+        const form = document.getElementById('parkingForm');
+        const imageInput = document.getElementById('carImage');
+        const imagePreview = document.getElementById('imagePreview');
+        const previewImg = document.getElementById('previewImg');
+        const removeImageBtn = document.getElementById('removeImage');
+        const fileText = document.getElementById('fileText');
+        const successMessage = document.getElementById('successMessage');
+        const noRecordsDiv = document.getElementById('noRecords');
+        const recordsTable = document.getElementById('recordsTable');
+        const recordsBody = document.getElementById('recordsBody');
+        const searchInput = document.getElementById('searchInput');
+        const exportBtn = document.getElementById('exportBtn');
+        const submitBtn = document.getElementById('submitBtn');
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            setupEventListeners();
+            renderRecords();
+        });
+
+        // Setup event listeners
+        function setupEventListeners() {
+            form.addEventListener('submit', handleFormSubmit);
+            imageInput.addEventListener('change', handleImageUpload);
+            removeImageBtn.addEventListener('click', removeImage);
+            searchInput.addEventListener('input', handleSearch);
+            exportBtn.addEventListener('click', exportToCSV);
+        }
+
+        // Handle form submission
+        async function handleFormSubmit(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(form);
+            const location = formData.get('location');
+            const licensePlate = formData.get('licensePlate').trim().toUpperCase();
+            const imageFile = formData.get('carImage');
+            
+            if (!location || !licensePlate) {
+                alert('กรุณากรอกข้อมูลให้ครบถ้วน');
+                return;
+            }
+            
+            // Show loading
+            submitBtn.textContent = '⏳ กำลังบันทึก...';
+            submitBtn.disabled = true;
+            
+            try {
+                const record = {
+                    id: recordIdCounter++,
+                    timestamp: new Date().toISOString(),
+                    soi: location,
+                    licensePlate: licensePlate,
+                    imageData: imageFile ? await fileToBase64(imageFile) : null,
+                    imageFileName: imageFile ? `${licensePlate}_${Date.now()}.jpg` : null
+                };
+                
+                // Send to Google Sheets
+                const result = await sendToGoogleSheets(record);
+                
+                if (result.success) {
+                    // Add to local storage for immediate display
+                    parkingRecords.unshift(record);
+                    
+                    // Show success message
+                    showSuccessMessage('บันทึกข้อมูลสำเร็จแล้ว!');
+                    
+                    // Reset form
+                    form.reset();
+                    removeImage();
+                    
+                    // Update table
+                    renderRecords();
+                } else {
+                    throw new Error(result.error || 'เกิดข้อผิดพลาดในการบันทึก');
+                }
+                
+            } catch (error) {
+                console.error('Error:', error);
+                alert('เกิดข้อผิดพลาด: ' + error.message);
+            } finally {
+                submitBtn.textContent = '💾 บันทึกข้อมูล';
+                submitBtn.disabled = false;
+            }
+        }
+
+        // Send data to Google Sheets
+        async function sendToGoogleSheets(recordData) {
+            try {
+                const response = await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(recordData)
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                return result;
+                
+            } catch (error) {
+                console.error('Error sending to Google Sheets:', error);
+                throw error;
+            }
+        }
+
+        // Convert file to base64
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        // Handle image upload
+        function handleImageUpload(e) {
+            const file = e.target.files[0];
+            if (file) {
+                if (file.size > 5 * 1024 * 1024) { // 5MB limit
+                    alert('ขนาดไฟล์ใหญ่เกินไป (สูงสุด 5MB)');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImg.src = e.target.result;
+                    imagePreview.style.display = 'block';
+                    fileText.textContent = file.name;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Remove image
+        function removeImage() {
+            imageInput.value = '';
+            imagePreview.style.display = 'none';
+            fileText.textContent = 'คลิกเพื่อเลือกรูปภาพ หรือลากไฟล์มาวาง';
+        }
+
+        // Show success message
+        function showSuccessMessage(message) {
+            successMessage.textContent = message;
+            successMessage.style.display = 'block';
+            setTimeout(() => {
+                successMessage.style.display = 'none';
+            }, 3000);
+        }
+
+        // Render records table
+        function renderRecords() {
+            if (parkingRecords.length === 0) {
+                noRecordsDiv.style.display = 'block';
+                recordsTable.style.display = 'none';
+                return;
+            }
+            
+            noRecordsDiv.style.display = 'none';
+            recordsTable.style.display = 'table';
+            
+            recordsBody.innerHTML = '';
+            parkingRecords.forEach((record, index) => {
+                const row = document.createElement('tr');
+                const timestamp = new Date(record.timestamp).toLocaleString('th-TH');
+                
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${timestamp}</td>
+                    <td>${record.soi}</td>
+                    <td><strong>${record.licensePlate}</strong></td>
+                    <td>
+                        ${record.imageData ? 
+                            `<img src="${record.imageData}" style="width: 60px; height: 40px; object-fit: cover; border-radius: 4px;">` : 
+                            'ไม่มีรูป'
+                        }
+                    </td>
+                    <td>
+                        <button class="delete-btn" onclick="deleteRecord(${record.id})">🗑️ ลบ</button>
+                    </td>
+                `;
+                recordsBody.appendChild(row);
+            });
+        }
+
+        // Delete record
+        function deleteRecord(id) {
+            if (confirm('ต้องการลบรายการนี้หรือไม่?')) {
+                parkingRecords = parkingRecords.filter(record => record.id !== id);
+                renderRecords();
+            }
+        }
+
+        // Handle search
+        function handleSearch(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const rows = recordsBody.getElementsByTagName('tr');
+            
+            for (let row of rows) {
+                const location = row.cells[2].textContent.toLowerCase();
+                const licensePlate = row.cells[3].textContent.toLowerCase();
+                
+                if (location.includes(searchTerm) || licensePlate.includes(searchTerm)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            }
+        }
+
+        // Export to CSV
+        function exportToCSV() {
+            if (parkingRecords.length === 0) {
+                alert('ไม่มีข้อมูลให้ export');
+                return;
+            }
+            
+            const headers = ['ลำดับ', 'วันเวลา', 'ถนน/ซอย', 'เลขทะเบียน', 'รูปภาพ'];
+            const csvContent = [
+                headers.join(','),
+                ...parkingRecords.map((record, index) => [
+                    index + 1,
+                    new Date(record.timestamp).toLocaleString('th-TH'),
+                    record.soi,
+                    record.licensePlate,
+                    record.imageData ? 'มีรูปภาพ' : 'ไม่มีรูป'
+                ].join(','))
+            ].join('\n');
+            
+            const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `รายงานรถจอด_${new Date().toLocaleDateString('th-TH')}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>
